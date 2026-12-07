@@ -111,6 +111,10 @@ Run these on the server, as the user that owns the bench (usually `frappe`).
 6. **Give the WAsal User role** to the users who should send messages (System Managers can always send).
 7. **Check your customers' WhatsApp numbers** (see [Customer](#customer)). They were filled in from the customers' mobile numbers, contacts and addresses during the install, and are checked on WhatsApp once a number is connected.
 
+![WAsal Settings: API Key, WhatsApp Numbers, the WhatsApp status with Connect WhatsApp, and the Documents table](docs/images/wasal-settings.png)
+
+*WAsal Settings. **Sent Messages** at the top opens the list of messages sent.*
+
 The API key works on one ERPNext site. To move to another site or server, click **Move key** on your [WAsal dashboard](https://wasal.codexters.io) first.
 
 ## Sending documents
@@ -118,7 +122,10 @@ The API key works on one ERPNext site. To move to another site or server, click 
 ### By hand
 
 1. Open a submitted (or saved) Sales Invoice, Quotation, Sales Order, Delivery Note or Payment Entry.
-2. Click **Send on WhatsApp**.
+2. Click **Send on WhatsApp**, next to View at the top of the form.
+
+   ![The Send on WhatsApp button on a Sales Invoice](docs/images/send-on-whatsapp.png)
+
 3. Check the dialog:
    - **From**: the WhatsApp number the message goes out from.
    - **WhatsApp Number**: the customer's number, filled in from the customer. You can change it for this message.
@@ -190,7 +197,9 @@ If a notification cannot be sent (no number, not connected, limit reached), a no
 
 ### Customer
 
-A **WhatsApp** section on the Customer form, also shown in the quick New Customer form:
+A **WhatsApp** section on the Customer form (on the **Address & Contact** tab), also shown in the quick New Customer form. The **WhatsApp > Check WhatsApp** button at the top checks the number again.
+
+![The WhatsApp section on a Customer, with the WhatsApp Number, its check result and the Check WhatsApp button](docs/images/customer-whatsapp.png)
 
 | Field | What it is |
 | --- | --- |
