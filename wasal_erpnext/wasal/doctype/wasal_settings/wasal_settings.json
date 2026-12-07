@@ -1,0 +1,89 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "connection_section",
+  "server_url",
+  "api_key",
+  "column_break_whatsapp",
+  "number_mode",
+  "whatsapp_html",
+  "templates_section",
+  "templates"
+ ],
+ "fields": [
+  {
+   "fieldname": "connection_section",
+   "fieldtype": "Section Break",
+   "label": "Connection"
+  },
+  {
+   "default": "https://wasal.codexters.io",
+   "fieldname": "server_url",
+   "fieldtype": "Data",
+   "label": "WAsal Server URL",
+   "options": "URL",
+   "reqd": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "api_key",
+   "fieldtype": "Password",
+   "label": "API Key",
+   "length": 140
+  },
+  {
+   "fieldname": "column_break_whatsapp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "One number for all companies",
+   "fieldname": "number_mode",
+   "fieldtype": "Select",
+   "label": "WhatsApp Numbers",
+   "options": "One number for all companies\nSeparate number per company"
+  },
+  {
+   "fieldname": "whatsapp_html",
+   "fieldtype": "HTML",
+   "label": "WhatsApp Connection"
+  },
+  {
+   "description": "Message sent with each document. Use Jinja, for example {{ doc.customer_name }} or {{ doc.get_formatted('grand_total') }}.",
+   "fieldname": "templates_section",
+   "fieldtype": "Section Break",
+   "label": "Documents"
+  },
+  {
+   "fieldname": "templates",
+   "fieldtype": "Table",
+   "label": "Templates",
+   "options": "WAsal Document Template"
+  }
+ ],
+ "icon": "fa fa-whatsapp",
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-06 19:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "WAsal",
+ "name": "WAsal Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
