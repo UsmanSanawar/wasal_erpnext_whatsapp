@@ -11,7 +11,9 @@
   "number_mode",
   "whatsapp_html",
   "templates_section",
-  "templates"
+  "templates",
+  "print_format_per_company",
+  "company_print_formats"
  ],
  "fields": [
   {
@@ -61,13 +63,27 @@
    "fieldtype": "Table",
    "label": "Templates",
    "options": "WAsal Document Template"
+  },
+  {
+   "default": "0",
+   "fieldname": "print_format_per_company",
+   "fieldtype": "Check",
+   "label": "Print Format per Company"
+  },
+  {
+   "description": "Companies that use their own print format. Other companies use the Default Print Format in Documents.",
+   "fieldname": "company_print_formats",
+   "fieldtype": "Table",
+   "label": "Company Print Formats",
+   "options": "WAsal Company Print Format",
+   "depends_on": "print_format_per_company"
   }
  ],
  "icon": "fa fa-whatsapp",
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-06 19:30:00.000000",
+ "modified": "2026-12-07 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "WAsal",
  "name": "WAsal Settings",

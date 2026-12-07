@@ -105,9 +105,10 @@ Run these on the server, as the user that owns the bench (usually `frappe`).
    - **Separate number per company**: each company connects its own number. Your plan sets how many numbers you can connect.
 4. **Connect WhatsApp.** Click **Connect WhatsApp** (or Connect next to a company). On the phone, open WhatsApp, go to **Settings > Linked devices > Link a device**, and scan the QR code. The status changes to **Connected**.
 5. **Set up your documents** in the **Documents** table. A row is already there for Sales Invoice, Quotation, Sales Order, Delivery Note and Payment Entry. For each row you can set:
-   - **Print Format**: the PDF to send. Empty means the document type's default print format.
+   - **Default Print Format**: the PDF to send. Empty means the document type's default print format.
    - **Message**: the text sent with the PDF, in Jinja. Leave it empty to send only the PDF.
    - **Automatically Send**: send to the customer as soon as the document is submitted.
+   - **Print Format per Company**: tick it when your companies use different print formats. In the **Company Print Formats** table, add a row with Document Type, Company and Print Format for each company that has its own. A document uses its company's row, else the Default Print Format.
 6. **Give the WAsal User role** to the users who should send messages (System Managers can always send).
 7. **Check your customers' WhatsApp numbers** (see [Customer](#customer)). They were filled in from the customers' mobile numbers, contacts and addresses during the install, and are checked on WhatsApp once a number is connected.
 
@@ -193,7 +194,9 @@ If a notification cannot be sent (no number, not connected, limit reached), a no
 | API Key | Your key from wasal.codexters.io. Stored encrypted. |
 | WhatsApp Numbers | One number for all companies, or Separate number per company. |
 | WhatsApp | Connection status, the number, Connect and Disconnect, and your plan and usage. |
-| Documents | One row per document type: Document Type, Print Format, Automatically Send, Message. |
+| Documents | One row per document type: Document Type, Default Print Format, Automatically Send, Message. |
+| Print Format per Company | Off by default. When ticked, shows the Company Print Formats table. |
+| Company Print Formats | One row per document type and company: Document Type, Company, Print Format. Overrides the Default Print Format for that company's documents. |
 
 ### Customer
 

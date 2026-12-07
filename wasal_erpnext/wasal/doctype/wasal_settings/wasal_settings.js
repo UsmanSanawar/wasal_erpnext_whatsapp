@@ -2,9 +2,11 @@ const WASAL_SEPARATE = "Separate number per company";
 
 frappe.ui.form.on("WAsal Settings", {
 	setup(frm) {
-		frm.set_query("print_format", "templates", (doc, cdt, cdn) => ({
-			filters: { doc_type: locals[cdt][cdn].document_type, disabled: 0 },
-		}));
+		for (const table of ["templates", "company_print_formats"]) {
+			frm.set_query("print_format", table, (doc, cdt, cdn) => ({
+				filters: { doc_type: locals[cdt][cdn].document_type, disabled: 0 },
+			}));
+		}
 	},
 
 	onload(frm) {
