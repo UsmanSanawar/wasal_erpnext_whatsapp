@@ -6,6 +6,7 @@ from frappe.model.document import Document
 class WAsalSettings(Document):
 	def validate(self):
 		self.server_url = (self.server_url or "").strip().rstrip("/")
+		self._validate_company_print_formats()
 		seen = set()
 		for row in self.templates:
 			if row.document_type in seen:
@@ -18,6 +19,22 @@ class WAsalSettings(Document):
 				row.print_format
 				and frappe.db.get_value("Print Format", row.print_format, "doc_type") != row.document_type
 			):
+				frappe.throw(
+					_("Print Format {0} is not for {1}.").format(row.print_format, row.document_type),
+					title=_("WAsal Settings"),
+				)
+
+	def _validate_company_print_formats(self):
+		seen = set()
+		for row in self.company_print_formats:
+			key = (row.document_type, row.company)
+			if key in seen:
+				frappe.throw(
+					_("{0} for {1} is listed twice in Print Format per Company.").format(*key),
+					title=_("WAsal Settings"),
+				)
+			seen.add(key)
+			if frappe.db.get_value("Print Format", row.print_format, "doc_type") != row.document_type:
 				frappe.throw(
 					_("Print Format {0} is not for {1}.").format(row.print_format, row.document_type),
 					title=_("WAsal Settings"),

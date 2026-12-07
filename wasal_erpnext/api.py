@@ -90,7 +90,20 @@ def _template(doctype: str):
 	return next((row for row in settings.templates if row.document_type == doctype), None)
 
 
-def _default_print_format(doctype: str) -> str:
+def _default_print_format(doctype: str, company: str | None = None) -> str:
+	"""The company's own print format, else the document type's default in WAsal Settings, else the DocType's."""
+	settings = frappe.get_cached_doc("WAsal Settings")
+	if company and settings.print_format_per_company:
+		own = next(
+			(
+				r.print_format
+				for r in settings.company_print_formats
+				if r.document_type == doctype and r.company == company
+			),
+			None,
+		)
+		if own:
+			return own
 	row = _template(doctype)
 	if row and row.print_format:
 		return row.print_format
@@ -138,7 +151,7 @@ def _defaults(doc) -> dict:
 		"customer": customer,
 		"number": number or "",
 		"number_status": status,
-		"print_format": _default_print_format(doctype),
+		"print_format": _default_print_format(doctype, doc.get("company")),
 		"message": message.strip(),
 	}
 
@@ -189,7 +202,7 @@ def _send(doc, number: str, message: str = "", print_format: str | None = None, 
 	try:
 		body = {"to": phone, "reference": name}
 		if attach:
-			pdf = get_pdf(doctype, name, print_format or _default_print_format(doctype))
+			pdf = get_pdf(doctype, name, print_format or _default_print_format(doctype, doc.get("company")))
 			body.update(
 				caption=message or None,
 				document={"filename": filename, "base64": base64.b64encode(pdf).decode()},
