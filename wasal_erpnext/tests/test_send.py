@@ -332,3 +332,47 @@ class TestWAsal(FrappeTestCase):
 			content = pdf.get_pdf("Quotation", self.quotation, "Standard")
 		self.assertTrue(content.startswith(b"%PDF"))
 		self.assertNotIn(b"Skia/PDF", content)
+
+	def test_company_print_format_comes_before_the_default(self):
+		company = frappe.db.get_value("Company", {})
+		if not company:
+			self.skipTest("no company")
+		if not frappe.db.exists("Print Format", "WAsal Test Quotation"):
+			frappe.get_doc(
+				{
+					"doctype": "Print Format",
+					"name": "WAsal Test Quotation",
+					"doc_type": "Quotation",
+					"module": "WAsal",
+					"standard": "No",
+					"custom_format": 1,
+					"print_format_type": "Jinja",
+					"html": "<p>{{ doc.name }}</p>",
+				}
+			).insert(ignore_permissions=True)
+		settings = frappe.get_doc("WAsal Settings")
+		default = api._default_print_format("Quotation")
+		settings.print_format_per_company = 1
+		settings.append(
+			"company_print_formats",
+			{"document_type": "Quotation", "company": company, "print_format": "WAsal Test Quotation"},
+		)
+		settings.save(ignore_permissions=True)
+		try:
+			self.assertEqual(api._default_print_format("Quotation", company), "WAsal Test Quotation")
+			self.assertEqual(api._default_print_format("Quotation", "Some Other Company"), default)
+			self.assertEqual(api._default_print_format("Quotation"), default)
+			settings.print_format_per_company = 0
+			settings.save(ignore_permissions=True)
+			self.assertEqual(api._default_print_format("Quotation", company), default)
+			settings.print_format_per_company = 1
+			settings.append(
+				"company_print_formats",
+				{"document_type": "Quotation", "company": company, "print_format": "WAsal Test Quotation"},
+			)
+			self.assertRaises(frappe.ValidationError, settings.save, ignore_permissions=True)
+		finally:
+			settings.reload()
+			settings.company_print_formats = []
+			settings.print_format_per_company = 0
+			settings.save(ignore_permissions=True)
