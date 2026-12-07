@@ -108,7 +108,7 @@ Run these on the server, as the user that owns the bench (usually `frappe`).
    - **Default Print Format**: the PDF to send. Empty means the document type's default print format.
    - **Message**: the text sent with the PDF, in Jinja. Leave it empty to send only the PDF.
    - **Automatically Send**: send to the customer as soon as the document is submitted.
-   - **Print Format per Company**: tick it when your companies use different print formats. In the **Company Print Formats** table, add a row with Document Type, Company and Print Format for each company that has its own. A document uses its company's row, else the Default Print Format.
+   - **Print Format per Company**: tick it when your companies use different print formats. Ticking it adds a Sales Invoice row for each company to the **Company Print Formats** table. Pick each company's print format, or add rows for other document types. A row with no print format uses the default. A document uses its company's row, else the Default Print Format.
 6. **Give the WAsal User role** to the users who should send messages (System Managers can always send).
 7. **Check your customers' WhatsApp numbers** (see [Customer](#customer)). They were filled in from the customers' mobile numbers, contacts and addresses during the install, and are checked on WhatsApp once a number is connected.
 

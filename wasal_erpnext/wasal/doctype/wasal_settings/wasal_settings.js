@@ -18,6 +18,19 @@ frappe.ui.form.on("WAsal Settings", {
 		wasal_connection.load(frm);
 	},
 
+	async print_format_per_company(frm) {
+		if (!frm.doc.print_format_per_company || (frm.doc.company_print_formats || []).length) return;
+		const companies = await frappe.db.get_list("Company", {
+			fields: ["name"],
+			limit: 0,
+			order_by: "name asc",
+		});
+		for (const { name } of companies) {
+			frm.add_child("company_print_formats", { document_type: "Sales Invoice", company: name });
+		}
+		frm.refresh_field("company_print_formats");
+	},
+
 	number_mode(frm) {
 		if (wasal_connection.state) wasal_connection.render(frm, wasal_connection.state);
 	},
