@@ -362,6 +362,10 @@ class TestWAsal(FrappeTestCase):
 			self.assertEqual(api._default_print_format("Quotation", company), "WAsal Test Quotation")
 			self.assertEqual(api._default_print_format("Quotation", "Some Other Company"), default)
 			self.assertEqual(api._default_print_format("Quotation"), default)
+			settings.company_print_formats[0].print_format = None
+			settings.save(ignore_permissions=True)
+			self.assertEqual(api._default_print_format("Quotation", company), default)
+			settings.company_print_formats[0].print_format = "WAsal Test Quotation"
 			settings.print_format_per_company = 0
 			settings.save(ignore_permissions=True)
 			self.assertEqual(api._default_print_format("Quotation", company), default)
