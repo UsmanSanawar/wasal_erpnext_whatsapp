@@ -1,0 +1,15 @@
+/* Older v14 builds lack these rules, so the country flag and code sit below the WhatsApp number. */
+.frappe-control[data-fieldtype="Phone"][data-fieldname="wasal_whatsapp_number"] .control-input {
+	position: relative;
+}
+
+.frappe-control[data-fieldtype="Phone"][data-fieldname="wasal_whatsapp_number"] .selected-phone,
+.modal-body .frappe-control[data-fieldtype="Phone"][data-fieldname="wasal_whatsapp_number"] .selected-phone {
+	top: 0;
+	bottom: 0;
+	margin: auto;
+}
+
+.frappe-control[data-fieldtype="Phone"][data-fieldname="wasal_whatsapp_number"] .selected-phone .country {
+	line-height: normal;
+}
