@@ -38,7 +38,9 @@ for candidate in ${bench_dir:+"$bench_dir"} "$PWD" "$HOME/frappe-bench" /home/fr
 	fi
 	bench_dir=""
 done
-bench_dir=$(ask "Bench folder" "${bench_dir:-$HOME/frappe-bench}")
+if [ -z "${WASAL_BENCH:-}" ]; then
+	bench_dir=$(ask "Bench folder" "${bench_dir:-$HOME/frappe-bench}")
+fi
 [ -f "$bench_dir/sites/apps.txt" ] && [ -d "$bench_dir/apps/frappe" ] || fail "$bench_dir is not a Frappe bench."
 cd "$bench_dir"
 
@@ -65,6 +67,24 @@ esac
 [ -d apps/erpnext ] || fail "ERPNext is not on this bench. WAsal needs ERPNext."
 echo "Frappe $frappe_version found, so the app comes from branch $branch."
 
+update_app=y
+if [ -d "apps/$APP" ]; then
+	current=$(git -C "apps/$APP" rev-parse --short HEAD 2>/dev/null || echo unknown)
+	latest=$(git ls-remote "$REPO" "refs/heads/$branch" 2>/dev/null | cut -c1-7)
+	say "WAsal is already on this bench (version $current)"
+	if [ -n "$latest" ] && [ "$latest" = "$current" ]; then
+		echo "It is up to date."
+		update_app=n
+	else
+		echo "A newer version is available${latest:+ ($latest)}."
+		if confirm "Update WAsal to the latest version? Answer n to keep the current version and only add it to more sites" y; then
+			update_app=y
+		else
+			update_app=n
+		fi
+	fi
+fi
+
 # 3. Sites
 mapfile -t sites < <(for f in sites/*/site_config.json; do basename "$(dirname "$f")"; done | sort)
 [ "${#sites[@]}" -gt 0 ] || fail "No sites found in $bench_dir/sites."
@@ -89,49 +109,92 @@ else
 fi
 
 say "Plan"
-if [ -d "apps/$APP" ]; then
+if [ ! -d "apps/$APP" ]; then
+	echo "  - Get the app from $REPO ($branch)"
+elif [ "$update_app" = y ]; then
 	echo "  - Update the app in apps/$APP to the latest $branch"
 else
-	echo "  - Get the app from $REPO ($branch)"
+	echo "  - Keep the current version of the app"
 fi
-for site in "${selected[@]}"; do echo "  - Install on (or update) $site"; done
-echo "  - Restart the bench"
+declare -A installed=()
+for site in "${selected[@]}"; do
+	if bench --site "$site" list-apps 2>/dev/null | grep -q "^$APP"; then
+		installed[$site]=1
+		if [ "$update_app" = y ]; then
+			echo "  - Update $site"
+		else
+			echo "  - $site already has this version, nothing to do"
+		fi
+	else
+		echo "  - Install on $site"
+	fi
+done
+echo "  - Restart the bench if anything changed"
 confirm "Go ahead?" y || fail "Stopped. Nothing was changed."
 
 # 4. Get or update the app
-if [ -d "apps/$APP" ]; then
+if [ -d "apps/$APP" ] && [ "$update_app" = y ]; then
 	say "Updating the app"
-	git -C "apps/$APP" fetch --quiet origin "$branch"
-	git -C "apps/$APP" checkout --quiet "$branch"
-	git -C "apps/$APP" merge --quiet --ff-only "origin/$branch"
+	git -C "apps/$APP" fetch --quiet --depth 1 "$REPO" "$branch"
+	git -C "apps/$APP" checkout --quiet -B "$branch" FETCH_HEAD
 	./env/bin/pip install --quiet -e "apps/$APP"
-else
+elif [ ! -d "apps/$APP" ]; then
 	say "Getting the app"
 	bench get-app --branch "$branch" "$REPO"
 fi
 
 # 5. Install on the sites
+changed=n
 for site in "${selected[@]}"; do
-	if bench --site "$site" list-apps 2>/dev/null | grep -q "^$APP"; then
+	if [ -n "${installed[$site]:-}" ]; then
+		[ "$update_app" = y ] || continue
 		say "Updating $site"
 		bench --site "$site" migrate
+		changed=y
 	else
+		changed=y
 		say "Installing on $site"
 		bench --site "$site" install-app "$APP"
 	fi
 done
 
 # 6. Restart
-say "Restarting"
-if ! bench restart; then
-	echo "bench restart did not work for this user. Restart the bench yourself, for example: sudo supervisorctl restart all"
+if [ "$changed" = y ] || [ "$update_app" = y ]; then
+	say "Restarting"
+	if ! bench restart; then
+		echo "bench restart did not work for this user. Restart the bench yourself, for example: sudo supervisorctl restart all"
+	fi
 fi
 
+site_url() {
+	./env/bin/python - "$1" <<'PY'
+import json, sys
+site = sys.argv[1]
+config = {}
+for path in ("sites/common_site_config.json", f"sites/{site}/site_config.json"):
+	try:
+		config.update(json.load(open(path)))
+	except Exception:
+		pass
+host = (config.get("host_name") or "").rstrip("/")
+if not host:
+	domains = [d.get("domain") if isinstance(d, dict) else d for d in config.get("domains") or []]
+	host = next((d for d in domains if d), site)
+print(host if "://" in host else f"https://{host}")
+PY
+}
+
 say "Done"
+echo "Get your free API key from the WAsal service: https://wasal.codexters.io"
+echo
+for site in "${selected[@]}"; do
+	echo "$site"
+	echo "  WAsal Settings: $(site_url "$site")/app/wasal-settings"
+done
 cat <<EOF
-Next, on each site:
-  1. Get your free API key from the WAsal service: https://wasal.codexters.io
-     Then open WAsal Settings and paste it.
+
+On each site:
+  1. Open WAsal Settings (link above) and paste your API key.
   2. Click Connect WhatsApp and scan the QR code from WhatsApp > Linked devices.
   3. Reload the browser with Ctrl+Shift+R.
 EOF
