@@ -29,7 +29,7 @@ WAsal (وصل, "it arrived") is a Frappe app that connects your ERPNext site to 
 - **Workflows**: send a message when a document moves to a workflow state, such as Approved.
 - **Multiple WhatsApp numbers**: one number for every company, or a separate number for each company. Each document goes out from its own company's number.
 - **Connect with a QR code**, the same way as WhatsApp Web. No Meta approval and no message templates needed.
-- **Your print formats as PDF**: choose the print format for each document type.
+- **Your print formats as PDF**: choose the print format for each document type. PDFs are made with Google Chrome when the server has it, so Arabic text and modern layouts come out right.
 - **Messages you write**: a default message for each document type, in Jinja, like `{{ doc.name }}` or `{{ doc.grand_total }}`, which you can still edit before sending.
 - **Customer WhatsApp numbers copied for you**: when the app is installed, each customer's WhatsApp Number is filled from the customer's Mobile No, then its primary contact, then its other contacts, then its primary address, then its other addresses (Saudi mobile numbers). New and edited contacts and addresses fill it too. Numbers someone typed are never overwritten.
 - **WhatsApp check**: each customer's number is checked in the background to see whether it is on WhatsApp. This needs a WhatsApp number connected in WAsal Settings.
@@ -43,6 +43,7 @@ WAsal (وصل, "it arrived") is a Frappe app that connects your ERPNext site to 
 - Frappe and ERPNext **v14**, **v15** or **v16**. Each has its own branch: `version-14`, `version-15`, `version-16`.
 - A WAsal API key. [Sign up at wasal.codexters.io](https://wasal.codexters.io) to get one for free.
 - A WhatsApp number for your business, on a phone that can scan a QR code. A WhatsApp Business number is best.
+- Google Chrome on the server, for clear PDFs. The installer offers to install it. Without Chrome, PDFs come from wkhtmltopdf, where Arabic text and some layouts can look broken.
 - Background workers running on the bench (they are on any normal production bench). Automatic sends, notifications and number checks run in the background.
 
 ## Installation
@@ -228,6 +229,7 @@ WAsal links your number in the same way as WhatsApp Web. Send only to customers 
 | --- | --- |
 | The WAsal API key is not valid | Paste the key again in WAsal Settings, or create a new one on your WAsal dashboard. |
 | This API key is already used by another ERPNext site | Each key works on one site. Click **Move key** on your WAsal dashboard, then try again. |
+| PDF text or layout looks broken | Install Google Chrome on the server (run the installer again, or `apt install google-chrome-stable`), then restart the bench. |
 | WhatsApp is not connected yet | Open WAsal Settings and click Connect WhatsApp, then scan the QR code. |
 | Logged out / not connected after it worked before | The phone unlinked the device. Connect again and scan the QR code. |
 | This number does not have WhatsApp | Check the customer's number and country code. |
