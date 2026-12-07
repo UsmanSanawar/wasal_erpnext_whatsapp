@@ -130,7 +130,8 @@ fi
 say "Done"
 cat <<EOF
 Next, on each site:
-  1. Open WAsal Settings and paste your API key (get one at https://wasal.codexters.io).
+  1. Get your free API key from the WAsal service: https://wasal.codexters.io
+     Then open WAsal Settings and paste it.
   2. Click Connect WhatsApp and scan the QR code from WhatsApp > Linked devices.
   3. Reload the browser with Ctrl+Shift+R.
 EOF
