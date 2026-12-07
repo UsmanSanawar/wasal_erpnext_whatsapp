@@ -1,9 +1,10 @@
+import shutil
 from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from wasal_erpnext import api, customer
+from wasal_erpnext import api, customer, pdf
 from wasal_erpnext.client import WAsalError
 
 SENDER = "wasal-sender@example.com"
@@ -230,7 +231,7 @@ class TestWAsal(FrappeTestCase):
 			frappe.db.set_value("Customer", "WAsal Test Customer", "wasal_whatsapp_number", "966501234567")
 			sent = {"message": {"id": "0b5c3b7e-0000-4000-8000-000000000002", "status": "sent"}}
 			with (
-				patch("wasal_erpnext.api.frappe.get_print", return_value=b"%PDF-1.4"),
+				patch("wasal_erpnext.api.get_pdf", return_value=b"%PDF-1.4"),
 				patch("wasal_erpnext.api.call", return_value=sent) as call,
 			):
 				api.auto_send("Quotation", self.quotation)
@@ -260,7 +261,7 @@ class TestWAsal(FrappeTestCase):
 				settings.number_mode = mode
 				settings.save(ignore_permissions=True)
 				with (
-					patch("wasal_erpnext.api.frappe.get_print", return_value=b"%PDF-1.4"),
+					patch("wasal_erpnext.api.get_pdf", return_value=b"%PDF-1.4"),
 					patch("wasal_erpnext.api.call", return_value=sent) as call,
 				):
 					r = api._send(doc, "+966501234567", "Hi")
@@ -282,7 +283,7 @@ class TestWAsal(FrappeTestCase):
 
 		sent = {"message": {"id": "0b5c3b7e-0000-4000-8000-000000000001", "status": "sent"}}
 		with (
-			patch("wasal_erpnext.api.frappe.get_print", return_value=b"%PDF-1.4"),
+			patch("wasal_erpnext.api.get_pdf", return_value=b"%PDF-1.4"),
 			patch("wasal_erpnext.api.call", return_value=sent) as call,
 		):
 			r = api.send_document("Quotation", self.quotation, "+966501234567", "Hello")
@@ -298,7 +299,7 @@ class TestWAsal(FrappeTestCase):
 			self.skipTest("needs a company and a sales item")
 		frappe.set_user(SENDER)
 		with (
-			patch("wasal_erpnext.api.frappe.get_print", return_value=b"%PDF-1.4"),
+			patch("wasal_erpnext.api.get_pdf", return_value=b"%PDF-1.4"),
 			patch(
 				"wasal_erpnext.api.call",
 				side_effect=WAsalError("This number does not have WhatsApp.", "not_on_whatsapp"),
@@ -309,3 +310,25 @@ class TestWAsal(FrappeTestCase):
 		self.assertEqual(frappe.db.get_value("WAsal Message", r["log"], "status"), "Failed")
 
 		self.assertFalse(api.send_document("Quotation", self.quotation, "+966 5")["ok"])
+
+	def test_pdf_is_made_with_chrome_when_the_server_has_it(self):
+		if not self.quotation:
+			self.skipTest("no company")
+		if not pdf._chrome():
+			self.skipTest("no Chrome on this machine")
+		html = '<html dir="rtl"><body><h1>فاتورة ضريبية</h1></body></html>'
+		with patch("wasal_erpnext.pdf.frappe.get_print", return_value=html) as get_print:
+			content = pdf.get_pdf("Quotation", self.quotation, "Standard")
+		self.assertTrue(content.startswith(b"%PDF"))
+		self.assertIn(b"Skia/PDF", content)
+		get_print.assert_called_once_with("Quotation", self.quotation, print_format="Standard")
+
+	def test_pdf_falls_back_to_frappe_without_chrome(self):
+		if not self.quotation:
+			self.skipTest("no company")
+		if not shutil.which("wkhtmltopdf"):
+			self.skipTest("no wkhtmltopdf on this machine")
+		with patch("wasal_erpnext.pdf._chrome", return_value=None):
+			content = pdf.get_pdf("Quotation", self.quotation, "Standard")
+		self.assertTrue(content.startswith(b"%PDF"))
+		self.assertNotIn(b"Skia/PDF", content)
