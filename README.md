@@ -4,6 +4,8 @@ Send invoices, quotations, orders and other ERPNext documents to your customers 
 
 WAsal (وصل, "it arrived") is a Frappe app that connects your ERPNext site to the [WAsal service](https://wasal.codexters.io). You link your company's WhatsApp number once by scanning a QR code, and your team can send from ERPNext right away.
 
+> **Get your free API key** from the WAsal service at [wasal.codexters.io](https://wasal.codexters.io): sign up, verify your email, and copy the key from your dashboard.
+
 ## Contents
 
 - [Features](#features)
@@ -96,7 +98,7 @@ Run these on the server, as the user that owns the bench (usually `frappe`).
 ## Setup
 
 1. **Open WAsal Settings** (search for "WAsal Settings" in the awesome bar) as a System Manager.
-2. **Paste your API key** and save. Your plan and this month's usage appear on the page.
+2. **Paste your API key** and save. No key yet? [Get your free API key](https://wasal.codexters.io) from the WAsal service. Your plan and this month's usage appear on the page.
 3. **Choose how many numbers** under **WhatsApp Numbers**:
    - **One number for all companies**: every company sends from the same number.
    - **Separate number per company**: each company connects its own number. Your plan sets how many numbers you can connect.
