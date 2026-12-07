@@ -16,6 +16,7 @@ doc_events = {
 		"on_update": "wasal_erpnext.customer.on_update",
 	},
 	"Contact": {"on_update": "wasal_erpnext.customer.contact_on_update"},
+	"Address": {"on_update": "wasal_erpnext.customer.contact_on_update"},
 	"*": {"on_submit": "wasal_erpnext.api.on_submit"},
 }
 
