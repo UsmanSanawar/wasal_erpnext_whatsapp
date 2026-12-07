@@ -7,6 +7,7 @@ from frappe.utils import now_datetime
 
 import wasal_erpnext
 from wasal_erpnext.client import TIMEOUT, WAsalError, call, company_for
+from wasal_erpnext.pdf import get_pdf
 from wasal_erpnext.phone import is_placeholder, normalize, saudi_mobile
 
 ROLE = "WAsal User"
@@ -188,9 +189,7 @@ def _send(doc, number: str, message: str = "", print_format: str | None = None, 
 	try:
 		body = {"to": phone, "reference": name}
 		if attach:
-			pdf = frappe.get_print(
-				doctype, name, print_format=print_format or _default_print_format(doctype), as_pdf=True
-			)
+			pdf = get_pdf(doctype, name, print_format or _default_print_format(doctype))
 			body.update(
 				caption=message or None,
 				document={"filename": filename, "base64": base64.b64encode(pdf).decode()},

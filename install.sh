@@ -44,6 +44,28 @@ fi
 [ -f "$bench_dir/sites/apps.txt" ] && [ -d "$bench_dir/apps/frappe" ] || fail "$bench_dir is not a Frappe bench."
 cd "$bench_dir"
 
+# Chrome makes the PDFs. Without it WAsal falls back to wkhtmltopdf, which breaks Arabic and modern layouts.
+chrome=$(command -v google-chrome google-chrome-stable chromium chromium-browser 2>/dev/null | head -1 || true)
+if [ -n "$chrome" ]; then
+	echo "Chrome found ($chrome), so PDFs are made with Chrome."
+elif [ -z "${WASAL_SKIP_CHROME:-}" ]; then
+	say "Google Chrome is not installed"
+	echo "WAsal makes PDFs with Chrome. Without it, PDFs come from wkhtmltopdf and Arabic text or layouts can look broken."
+	if [ "$(dpkg --print-architecture 2>/dev/null)" != amd64 ] || ! command -v apt-get >/dev/null; then
+		echo "Install Chrome or Chromium yourself on this system; this installer only does it on Debian or Ubuntu (amd64)."
+	elif confirm "Install Google Chrome now?" y; then
+		sudo_cmd=""
+		[ "$(id -u)" = 0 ] || sudo_cmd="sudo"
+		deb=$(mktemp /tmp/google-chrome.XXXXXX.deb)
+		curl -fsSL https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o "$deb"
+		chmod 644 "$deb"
+		$sudo_cmd apt-get install -y -q "$deb" || fail "Chrome could not be installed. Install it yourself and run this again."
+		rm -f "$deb"
+		echo "Chrome installed."
+	fi
+	export WASAL_SKIP_CHROME=1
+fi
+
 owner=$(stat -c '%U' "$bench_dir")
 if [ "$(id -un)" != "$owner" ]; then
 	if [ "$(id -u)" = 0 ]; then
@@ -51,7 +73,7 @@ if [ "$(id -un)" != "$owner" ]; then
 		script=$(mktemp /tmp/wasal-install.XXXXXX.sh)
 		curl -fsSL "https://raw.githubusercontent.com/UsmanSanawar/wasal_erpnext_whatsapp/version-15/install.sh" -o "$script"
 		chmod 755 "$script"
-		exec sudo -u "$owner" -H env WASAL_BENCH="$bench_dir" bash "$script" </dev/tty
+		exec sudo -u "$owner" -H env WASAL_BENCH="$bench_dir" WASAL_SKIP_CHROME=1 bash "$script" </dev/tty
 	fi
 	fail "Run this as $owner, the user that owns the bench."
 fi
