@@ -31,7 +31,7 @@ WAsal (وصل, "it arrived") is a Frappe app that connects your ERPNext site to 
 - **Connect with a QR code**, the same way as WhatsApp Web. No Meta approval and no message templates needed.
 - **Your print formats as PDF**: choose the print format for each document type.
 - **Messages you write**: a default message for each document type, in Jinja, like `{{ doc.name }}` or `{{ doc.grand_total }}`, which you can still edit before sending.
-- **Customer WhatsApp numbers copied for you**: when the app is installed, each customer's WhatsApp Number is filled from the customer's Mobile No, then its primary contact, then its other contacts (Saudi mobile numbers). New and edited contacts fill it too. Numbers someone typed are never overwritten.
+- **Customer WhatsApp numbers copied for you**: when the app is installed, each customer's WhatsApp Number is filled from the customer's Mobile No, then its primary contact, then its other contacts, then its primary address, then its other addresses (Saudi mobile numbers). New and edited contacts and addresses fill it too. Numbers someone typed are never overwritten.
 - **WhatsApp check**: each customer's number is checked in the background to see whether it is on WhatsApp. This needs a WhatsApp number connected in WAsal Settings.
 - **Country picker** on the WhatsApp Number field, with Saudi Arabia selected by default.
 - **Delivery status and log**: every message is saved in WAsal Message with its company, sending number and status: sent, delivered, read or failed.
@@ -83,7 +83,7 @@ Run these on the server, as the user that owns the bench (usually `frappe`).
    bench --site your-site install-app wasal_erpnext
    ```
 
-   This adds the WAsal doctypes, the WhatsApp fields on Customer, the WhatsApp channel in Notifications and the WAsal User role. It also fills each customer's WhatsApp number from their mobile number or contacts where one is found.
+   This adds the WAsal doctypes, the WhatsApp fields on Customer, the WhatsApp channel in Notifications and the WAsal User role. It also fills each customer's WhatsApp number from their mobile number, contacts or addresses where one is found.
 
 4. **Restart**, so the web workers and background workers load the app:
 
@@ -108,7 +108,7 @@ Run these on the server, as the user that owns the bench (usually `frappe`).
    - **Message**: the text sent with the PDF, in Jinja. Leave it empty to send only the PDF.
    - **Automatically Send**: send to the customer as soon as the document is submitted.
 6. **Give the WAsal User role** to the users who should send messages (System Managers can always send).
-7. **Check your customers' WhatsApp numbers** (see [Customer](#customer)). They were filled in from the customers' mobile numbers and contacts during the install, and are checked on WhatsApp once a number is connected.
+7. **Check your customers' WhatsApp numbers** (see [Customer](#customer)). They were filled in from the customers' mobile numbers, contacts and addresses during the install, and are checked on WhatsApp once a number is connected.
 
 The API key works on one ERPNext site. To move to another site or server, click **Move key** on your [WAsal dashboard](https://wasal.codexters.io) first.
 
@@ -193,7 +193,7 @@ A **WhatsApp** section on the Customer form, also shown in the quick New Custome
 
 | Field | What it is |
 | --- | --- |
-| WhatsApp Number | Where WhatsApp messages to this customer go. A phone field with a country picker (Saudi Arabia by default). Filled in for you from the customer's Mobile No, its primary contact, then its other contacts: on install, when the customer is saved, and when a contact is added or changed. Only Saudi mobile numbers are copied, and a number that is already there is never overwritten. |
+| WhatsApp Number | Where WhatsApp messages to this customer go. A phone field with a country picker (Saudi Arabia by default). Filled in for you from the customer's Mobile No, its primary contact, its other contacts, its primary address, then its other addresses: on install, when the customer is saved, and when a contact or address is added or changed. Only Saudi mobile numbers are copied, and a number that is already there is never overwritten. |
 | WhatsApp Check | Set in the background after the number changes: On WhatsApp or Not on WhatsApp. Click **WhatsApp > Check WhatsApp** to check again. The check needs a WhatsApp number connected in WAsal Settings; until then it stays empty. |
 | WhatsApp Checked On | When the number was last checked. |
 

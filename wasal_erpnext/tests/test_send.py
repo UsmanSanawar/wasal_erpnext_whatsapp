@@ -145,6 +145,27 @@ class TestWAsal(FrappeTestCase):
 		finally:
 			contact.delete(ignore_permissions=True)
 
+	def test_customer_number_comes_from_the_address_when_no_contact_has_one(self):
+		frappe.db.set_value("Customer", "WAsal Test Customer", "wasal_whatsapp_number", None)
+		address = frappe.get_doc(
+			{
+				"doctype": "Address",
+				"address_title": "WAsal Address",
+				"address_line1": "Street 1",
+				"city": "Jeddah",
+				"country": "Saudi Arabia",
+				"phone": "0558308217",
+				"links": [{"link_doctype": "Customer", "link_name": "WAsal Test Customer"}],
+			}
+		).insert(ignore_permissions=True)
+		try:
+			self.assertEqual(
+				frappe.db.get_value("Customer", "WAsal Test Customer", "wasal_whatsapp_number"),
+				"+966-558308217",
+			)
+		finally:
+			address.delete(ignore_permissions=True)
+
 	def test_customer_number_is_checked_after_save_in_the_background(self):
 		c = frappe.get_doc("Customer", "WAsal Test Customer")
 		c.wasal_whatsapp_number = "+966-507654321"
