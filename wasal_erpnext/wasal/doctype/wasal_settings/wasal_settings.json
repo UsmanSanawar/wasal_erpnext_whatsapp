@@ -68,13 +68,13 @@
    "default": "0",
    "fieldname": "print_format_per_company",
    "fieldtype": "Check",
-   "label": "Print Format per Company"
+   "label": "Use Print Format Rules"
   },
   {
-   "description": "Companies that use their own print format. Other companies use the Default Print Format in Documents.",
+   "description": "Print formats by company and invoice type. The most specific row wins; anything without a row uses the Default Print Format in Documents.",
    "fieldname": "company_print_formats",
    "fieldtype": "Table",
-   "label": "Company Print Formats",
+   "label": "Print Format Rules",
    "options": "WAsal Company Print Format",
    "depends_on": "print_format_per_company"
   }
@@ -83,7 +83,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-07 22:00:00.000000",
+ "modified": "2026-12-08 14:10:00.000000",
  "modified_by": "Administrator",
  "module": "WAsal",
  "name": "WAsal Settings",

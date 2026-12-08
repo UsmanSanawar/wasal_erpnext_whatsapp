@@ -25,8 +25,18 @@ frappe.ui.form.on("WAsal Settings", {
 			limit: 0,
 			order_by: "name asc",
 		});
+		await frappe.model.with_doctype("Sales Invoice");
+		const types = frappe.meta.has_field("Sales Invoice", "custom_b2c")
+			? ["B2B", "B2C", "B2B Return", "B2C Return"]
+			: ["All", "Return"];
 		for (const { name } of companies) {
-			frm.add_child("company_print_formats", { document_type: "Sales Invoice", company: name });
+			for (const invoice_type of types) {
+				frm.add_child("company_print_formats", {
+					document_type: "Sales Invoice",
+					rule_company: name,
+					invoice_type,
+				});
+			}
 		}
 		frm.refresh_field("company_print_formats");
 	},
@@ -75,8 +85,19 @@ const wasal_connection = {
 		this.show($w, `<p class="text-muted">${__("Loading…")}</p>`);
 		this.call("get_connection", {}, "GET").then((state) => {
 			this.state = state;
+			this.lock_key(frm, state.ok);
 			this.render(frm, state);
 		});
+	},
+
+	lock_key(frm, accepted) {
+		frm.set_df_property("api_key", "read_only", accepted && !frm.wasal_change_key ? 1 : 0);
+		if (accepted && !frm.wasal_change_key) {
+			frm.page.add_menu_item(__("Change API Key"), () => {
+				frm.wasal_change_key = true;
+				frm.set_df_property("api_key", "read_only", 0);
+			});
+		}
 	},
 
 	number_of(state, company) {
