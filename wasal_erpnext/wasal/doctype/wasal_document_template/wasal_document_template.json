@@ -17,7 +17,8 @@
    "in_list_view": 1,
    "label": "Document Type",
    "options": "DocType",
-   "reqd": 1
+   "reqd": 1,
+   "columns": 2
   },
   {
    "description": "For every company without its own row in Print Format per Company. Empty = the document type's default print format.",
@@ -25,7 +26,8 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Default Print Format",
-   "options": "Print Format"
+   "options": "Print Format",
+   "columns": 2
   },
   {
    "default": "0",
@@ -33,20 +35,22 @@
    "fieldname": "auto_send",
    "fieldtype": "Check",
    "in_list_view": 1,
-   "label": "Automatically Send"
+   "label": "Automatically Send",
+   "columns": 1
   },
   {
    "fieldname": "message",
    "fieldtype": "Small Text",
    "in_list_view": 1,
    "label": "Message",
-   "description": "Jinja, e.g. {{ doc.name }} or {{ doc.grand_total }}. Leave empty to send only the PDF."
+   "description": "Jinja, e.g. {{ doc.name }} or {{ doc.grand_total }}. Leave empty to send only the PDF.",
+   "columns": 5
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-12-07 22:00:00.000000",
+ "modified": "2026-12-08 14:10:00.000000",
  "modified_by": "Administrator",
  "module": "WAsal",
  "name": "WAsal Document Template",

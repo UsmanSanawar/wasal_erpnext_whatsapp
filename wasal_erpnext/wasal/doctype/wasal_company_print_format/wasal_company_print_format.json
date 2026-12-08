@@ -6,7 +6,8 @@
  "engine": "InnoDB",
  "field_order": [
   "document_type",
-  "company",
+  "rule_company",
+  "invoice_type",
   "print_format"
  ],
  "fields": [
@@ -16,15 +17,27 @@
    "in_list_view": 1,
    "label": "Document Type",
    "options": "DocType",
-   "reqd": 1
+   "reqd": 1,
+   "columns": 2
   },
   {
-   "fieldname": "company",
+   "fieldname": "rule_company",
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Company",
    "options": "Company",
-   "reqd": 1
+   "columns": 3,
+   "description": "Empty = all companies."
+  },
+  {
+   "default": "All",
+   "fieldname": "invoice_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "columns": 2,
+   "label": "Invoice Type",
+   "options": "All\nB2B\nB2C\nReturn\nB2B Return\nB2C Return",
+   "description": "B2B and B2C come from the ZATCA B2C box on the invoice or customer. Return = Is Return."
   },
   {
    "fieldname": "print_format",
@@ -32,13 +45,14 @@
    "in_list_view": 1,
    "label": "Print Format",
    "options": "Print Format",
-   "description": "Empty = the Default Print Format in Documents."
+   "description": "Empty = the Default Print Format in Documents.",
+   "columns": 3
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-12-08 01:40:00.000000",
+ "modified": "2026-12-08 14:10:00.000000",
  "modified_by": "Administrator",
  "module": "WAsal",
  "name": "WAsal Company Print Format",

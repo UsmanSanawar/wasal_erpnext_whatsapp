@@ -90,20 +90,39 @@ def _template(doctype: str):
 	return next((row for row in settings.templates if row.document_type == doctype), None)
 
 
-def _default_print_format(doctype: str, company: str | None = None) -> str:
-	"""The company's own print format, else the document type's default in WAsal Settings, else the DocType's."""
+def _invoice_types(doc) -> list[str]:
+	"""Invoice Types of the print format rules that fit the document, most specific first."""
+	b2c = None
+	if doc.meta.has_field("custom_b2c"):
+		b2c = doc.get("custom_b2c")
+	customer = _customer_of(doc)
+	if b2c is None and customer and frappe.get_meta("Customer").has_field("custom_b2c"):
+		b2c = frappe.db.get_value("Customer", customer, "custom_b2c")
+	kind = None if b2c is None else ("B2C" if b2c else "B2B")
+	if doc.get("is_return"):
+		return [*([f"{kind} Return"] if kind else []), "Return", "All"]
+	return [*([kind] if kind else []), "All"]
+
+
+def _print_format_for(doc) -> str:
+	return _default_print_format(doc.doctype, doc.get("company"), _invoice_types(doc))
+
+
+def _default_print_format(
+	doctype: str, company: str | None = None, invoice_types: list[str] | tuple[str, ...] = ("All",)
+) -> str:
+	"""The best print format rule (company first, then any company), else the Documents default, else the DocType's."""
 	settings = frappe.get_cached_doc("WAsal Settings")
-	if company and settings.print_format_per_company:
-		own = next(
-			(
-				r.print_format
-				for r in settings.company_print_formats
-				if r.document_type == doctype and r.company == company
-			),
-			None,
-		)
-		if own:
-			return own
+	if settings.print_format_per_company:
+		rules = {
+			(r.rule_company or None, r.invoice_type or "All"): r.print_format
+			for r in settings.company_print_formats
+			if r.document_type == doctype and r.print_format
+		}
+		for rule_company in ([company] if company else []) + [None]:
+			for invoice_type in invoice_types:
+				if (rule_company, invoice_type) in rules:
+					return rules[(rule_company, invoice_type)]
 	row = _template(doctype)
 	if row and row.print_format:
 		return row.print_format
@@ -151,7 +170,7 @@ def _defaults(doc) -> dict:
 		"customer": customer,
 		"number": number or "",
 		"number_status": status,
-		"print_format": _default_print_format(doctype, doc.get("company")),
+		"print_format": _print_format_for(doc),
 		"message": message.strip(),
 	}
 
@@ -202,7 +221,7 @@ def _send(doc, number: str, message: str = "", print_format: str | None = None, 
 	try:
 		body = {"to": phone, "reference": name}
 		if attach:
-			pdf = get_pdf(doctype, name, print_format or _default_print_format(doctype, doc.get("company")))
+			pdf = get_pdf(doctype, name, print_format or _print_format_for(doc))
 			body.update(
 				caption=message or None,
 				document={"filename": filename, "base64": base64.b64encode(pdf).decode()},

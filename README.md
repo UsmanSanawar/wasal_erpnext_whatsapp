@@ -29,7 +29,7 @@ WAsal (وصل, "it arrived") is a Frappe app that connects your ERPNext site to 
 - **Workflows**: send a message when a document moves to a workflow state, such as Approved.
 - **Multiple WhatsApp numbers**: one number for every company, or a separate number for each company. Each document goes out from its own company's number.
 - **Connect with a QR code**, the same way as WhatsApp Web. No Meta approval and no message templates needed.
-- **Your print formats as PDF**: choose the print format for each document type, and a different one for each company if your companies have their own. PDFs are made with Google Chrome when the server has it, so Arabic text and modern layouts come out right.
+- **Your print formats as PDF**: choose the print format for each document type, and different ones per company, for B2B and B2C (ZATCA) invoices, and for returns. PDFs are made with Google Chrome when the server has it, so Arabic text and modern layouts come out right.
 - **Messages you write**: a default message for each document type, in Jinja, like `{{ doc.name }}` or `{{ doc.grand_total }}`, which you can still edit before sending.
 - **Customer WhatsApp numbers copied for you**: when the app is installed, each customer's WhatsApp Number is filled from the customer's Mobile No, then its primary contact, then its other contacts, then its primary address, then its other addresses (Saudi mobile numbers). New and edited contacts and addresses fill it too. Numbers someone typed are never overwritten.
 - **WhatsApp check**: each customer's number is checked in the background to see whether it is on WhatsApp. This needs a WhatsApp number connected in WAsal Settings.
@@ -99,7 +99,7 @@ Run these on the server, as the user that owns the bench (usually `frappe`).
 ## Setup
 
 1. **Open WAsal Settings** (search for "WAsal Settings" in the awesome bar) as a System Manager.
-2. **Paste your API key** and save. No key yet? [Get your free API key](https://wasal.codexters.io) from the WAsal service. Your plan and this month's usage appear on the page.
+2. **Paste your API key** and save. No key yet? [Get your free API key](https://wasal.codexters.io) from the WAsal service. Your plan and this month's usage appear on the page. Once the key is accepted, the field becomes read-only; use **... > Change API Key** to replace it.
 3. **Choose how many numbers** under **WhatsApp Numbers**:
    - **One number for all companies**: every company sends from the same number.
    - **Separate number per company**: each company connects its own number. Your plan sets how many numbers you can connect.
@@ -108,7 +108,18 @@ Run these on the server, as the user that owns the bench (usually `frappe`).
    - **Default Print Format**: the PDF to send. Empty means the document type's default print format.
    - **Message**: the text sent with the PDF, in Jinja. Leave it empty to send only the PDF.
    - **Automatically Send**: send to the customer as soon as the document is submitted.
-   - **Print Format per Company**: tick it when your companies use different print formats. Ticking it adds a Sales Invoice row for each company to the **Company Print Formats** table. Pick each company's print format, or add rows for other document types. A row with no print format uses the default. A document uses its company's row, else the Default Print Format.
+   - **Use Print Format Rules**: tick it when the print format depends on the company, on B2B or B2C (ZATCA), or on returns. Ticking it adds Sales Invoice rows for each company to the **Print Format Rules** table (B2B, B2C, B2B Return and B2C Return when the ZATCA app is installed). Each rule has Document Type, Company (empty = all companies), Invoice Type and Print Format; a rule with no print format uses the default.
+
+     A document uses the most specific rule: first rules for its own company, then rules with no company. Within each, a B2C return looks for B2C Return, then Return, then All (a B2B invoice: B2B, then All). Without a matching rule it uses the Default Print Format. B2C comes from the ZATCA app's B2C box on the invoice, or on the customer. Return means Is Return is ticked.
+
+     | Example | Company | Invoice Type | Print Format |
+     | --- | --- | --- | --- |
+     | One company | (empty) | B2B | Tax Invoice |
+     | | (empty) | B2C | Simplified Invoice |
+     | | (empty) | Return | Credit Note |
+     | Several companies | Company A | B2B | A Tax Invoice |
+     | | Company A | B2C | A Simplified Invoice |
+     | | Company B | All | B Invoice |
 6. **Give the WAsal User role** to the users who should send messages (System Managers can always send).
 7. **Check your customers' WhatsApp numbers** (see [Customer](#customer)). They were filled in from the customers' mobile numbers, contacts and addresses during the install, and are checked on WhatsApp once a number is connected.
 
@@ -191,12 +202,12 @@ If a notification cannot be sent (no number, not connected, limit reached), a no
 
 | Field | What it is |
 | --- | --- |
-| API Key | Your key from wasal.codexters.io. Stored encrypted. |
+| API Key | Your key from wasal.codexters.io. Stored encrypted. Read-only once accepted; **... > Change API Key** unlocks it. |
 | WhatsApp Numbers | One number for all companies, or Separate number per company. |
 | WhatsApp | Connection status, the number, Connect and Disconnect, and your plan and usage. |
 | Documents | One row per document type: Document Type, Default Print Format, Automatically Send, Message. |
-| Print Format per Company | Off by default. Ticking it shows the Company Print Formats table and adds a Sales Invoice row for each company. |
-| Company Print Formats | One row per document type and company: Document Type, Company, Print Format. Overrides the Default Print Format for that company's documents; a row with no print format uses the default. |
+| Use Print Format Rules | Off by default. Ticking it shows the Print Format Rules table and adds Sales Invoice rows for each company. |
+| Print Format Rules | Document Type, Company (empty = all), Invoice Type (All, B2B, B2C, Return, B2B Return, B2C Return) and Print Format. The most specific rule wins over the Default Print Format. |
 
 ### Customer
 

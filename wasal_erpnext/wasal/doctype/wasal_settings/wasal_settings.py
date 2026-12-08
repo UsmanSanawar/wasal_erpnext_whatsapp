@@ -27,10 +27,12 @@ class WAsalSettings(Document):
 	def _validate_company_print_formats(self):
 		seen = set()
 		for row in self.company_print_formats:
-			key = (row.document_type, row.company)
+			key = (row.document_type, row.rule_company or "", row.invoice_type or "All")
 			if key in seen:
 				frappe.throw(
-					_("{0} for {1} is listed twice in Print Format per Company.").format(*key),
+					_("{0}, {1}, {2} is listed twice in Print Format Rules.").format(
+						row.document_type, row.rule_company or _("All Companies"), _(key[2])
+					),
 					title=_("WAsal Settings"),
 				)
 			seen.add(key)
