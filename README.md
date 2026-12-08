@@ -29,7 +29,7 @@ WAsal (وصل, "it arrived") is a Frappe app that connects your ERPNext site to 
 - **Workflows**: send a message when a document moves to a workflow state, such as Approved.
 - **Multiple WhatsApp numbers**: one number for every company, or a separate number for each company. Each document goes out from its own company's number.
 - **Connect with a QR code**, the same way as WhatsApp Web. No Meta approval and no message templates needed.
-- **Your print formats as PDF**: choose the print format for each document type. PDFs are made with Google Chrome when the server has it, so Arabic text and modern layouts come out right.
+- **Your print formats as PDF**: choose the print format for each document type, and a different one for each company if your companies have their own. PDFs are made with Google Chrome when the server has it, so Arabic text and modern layouts come out right.
 - **Messages you write**: a default message for each document type, in Jinja, like `{{ doc.name }}` or `{{ doc.grand_total }}`, which you can still edit before sending.
 - **Customer WhatsApp numbers copied for you**: when the app is installed, each customer's WhatsApp Number is filled from the customer's Mobile No, then its primary contact, then its other contacts, then its primary address, then its other addresses (Saudi mobile numbers). New and edited contacts and addresses fill it too. Numbers someone typed are never overwritten.
 - **WhatsApp check**: each customer's number is checked in the background to see whether it is on WhatsApp. This needs a WhatsApp number connected in WAsal Settings.
@@ -195,8 +195,8 @@ If a notification cannot be sent (no number, not connected, limit reached), a no
 | WhatsApp Numbers | One number for all companies, or Separate number per company. |
 | WhatsApp | Connection status, the number, Connect and Disconnect, and your plan and usage. |
 | Documents | One row per document type: Document Type, Default Print Format, Automatically Send, Message. |
-| Print Format per Company | Off by default. When ticked, shows the Company Print Formats table. |
-| Company Print Formats | One row per document type and company: Document Type, Company, Print Format. Overrides the Default Print Format for that company's documents. |
+| Print Format per Company | Off by default. Ticking it shows the Company Print Formats table and adds a Sales Invoice row for each company. |
+| Company Print Formats | One row per document type and company: Document Type, Company, Print Format. Overrides the Default Print Format for that company's documents; a row with no print format uses the default. |
 
 ### Customer
 
