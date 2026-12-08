@@ -337,25 +337,13 @@ class TestWAsal(FrappeTestCase):
 		company = frappe.db.get_value("Company", {})
 		if not company:
 			self.skipTest("no company")
-		if not frappe.db.exists("Print Format", "WAsal Test Quotation"):
-			frappe.get_doc(
-				{
-					"doctype": "Print Format",
-					"name": "WAsal Test Quotation",
-					"doc_type": "Quotation",
-					"module": "WAsal",
-					"standard": "No",
-					"custom_format": 1,
-					"print_format_type": "Jinja",
-					"html": "<p>{{ doc.name }}</p>",
-				}
-			).insert(ignore_permissions=True)
+		make_test_print_format()
 		settings = frappe.get_doc("WAsal Settings")
 		default = api._default_print_format("Quotation")
 		settings.print_format_per_company = 1
 		settings.append(
 			"company_print_formats",
-			{"document_type": "Quotation", "company": company, "print_format": "WAsal Test Quotation"},
+			{"document_type": "Quotation", "rule_company": company, "print_format": "WAsal Test Quotation"},
 		)
 		settings.save(ignore_permissions=True)
 		try:
@@ -372,7 +360,11 @@ class TestWAsal(FrappeTestCase):
 			settings.print_format_per_company = 1
 			settings.append(
 				"company_print_formats",
-				{"document_type": "Quotation", "company": company, "print_format": "WAsal Test Quotation"},
+				{
+					"document_type": "Quotation",
+					"rule_company": company,
+					"print_format": "WAsal Test Quotation",
+				},
 			)
 			self.assertRaises(frappe.ValidationError, settings.save, ignore_permissions=True)
 		finally:
@@ -380,3 +372,59 @@ class TestWAsal(FrappeTestCase):
 			settings.company_print_formats = []
 			settings.print_format_per_company = 0
 			settings.save(ignore_permissions=True)
+
+	def test_print_format_rules_pick_the_most_specific_row(self):
+		company = frappe.db.get_value("Company", {})
+		if not company:
+			self.skipTest("no company")
+		make_test_print_format()
+		settings = frappe.get_doc("WAsal Settings")
+		settings.print_format_per_company = 1
+		for rule_company, invoice_type in ((None, "B2C"), (None, "Return"), (company, "B2C Return")):
+			row = settings.append(
+				"company_print_formats",
+				{
+					"document_type": "Quotation",
+					"invoice_type": invoice_type,
+					"print_format": "WAsal Test Quotation",
+				},
+			)
+			row.rule_company = rule_company
+		settings.save(ignore_permissions=True)
+		try:
+			pick = api._default_print_format
+			self.assertEqual(
+				pick("Quotation", company, ["B2C Return", "Return", "All"]), "WAsal Test Quotation"
+			)
+			self.assertEqual(pick("Quotation", "Other", ["B2C", "All"]), "WAsal Test Quotation")
+			self.assertEqual(
+				pick("Quotation", "Other", ["B2B Return", "Return", "All"]), "WAsal Test Quotation"
+			)
+			self.assertNotEqual(pick("Quotation", "Other", ["B2B", "All"]), "WAsal Test Quotation")
+			invoice = frappe.new_doc("Sales Invoice")
+			invoice.customer = "WAsal Test Customer"
+			invoice.is_return = 1
+			self.assertEqual(api._invoice_types(invoice)[-2:], ["Return", "All"])
+			invoice.is_return = 0
+			self.assertEqual(api._invoice_types(invoice)[-1], "All")
+		finally:
+			settings.reload()
+			settings.company_print_formats = []
+			settings.print_format_per_company = 0
+			settings.save(ignore_permissions=True)
+
+
+def make_test_print_format():
+	if not frappe.db.exists("Print Format", "WAsal Test Quotation"):
+		frappe.get_doc(
+			{
+				"doctype": "Print Format",
+				"name": "WAsal Test Quotation",
+				"doc_type": "Quotation",
+				"module": "WAsal",
+				"standard": "No",
+				"custom_format": 1,
+				"print_format_type": "Jinja",
+				"html": "<p>{{ doc.name }}</p>",
+			}
+		).insert(ignore_permissions=True)
